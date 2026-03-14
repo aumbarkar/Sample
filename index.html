@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AP Human Geography Mock Test</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: Georgia, 'Times New Roman', serif;
+      background: #f0f4f8;
+      color: #1a202c;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2rem 1rem;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    header h1 {
+      font-size: 1.75rem;
+      color: #2b4a8b;
+      letter-spacing: 0.5px;
+    }
+
+    header p {
+      font-size: 0.9rem;
+      color: #4a5568;
+      margin-top: 0.25rem;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 10px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.1);
+      padding: 2rem;
+      max-width: 680px;
+      width: 100%;
+    }
+
+    /* Progress */
+    .progress-bar-wrap {
+      background: #e2e8f0;
+      border-radius: 999px;
+      height: 8px;
+      margin-bottom: 0.5rem;
+      overflow: hidden;
+    }
+    .progress-bar-fill {
+      background: #2b4a8b;
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+    .progress-label {
+      font-size: 0.8rem;
+      color: #718096;
+      margin-bottom: 1.5rem;
+    }
+
+    /* Question */
+    .question-text {
+      font-size: 1.05rem;
+      line-height: 1.6;
+      margin-bottom: 1.5rem;
+      font-weight: bold;
+    }
+
+    .choices label {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      padding: 0.75rem 1rem;
+      border: 2px solid #e2e8f0;
+      border-radius: 8px;
+      margin-bottom: 0.6rem;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+      font-size: 0.95rem;
+      line-height: 1.5;
+    }
+
+    .choices label:hover {
+      border-color: #2b4a8b;
+      background: #ebf0fb;
+    }
+
+    .choices input[type="radio"] {
+      margin-top: 3px;
+      accent-color: #2b4a8b;
+      flex-shrink: 0;
+    }
+
+    .choices input[type="radio"]:checked + span {
+      font-weight: bold;
+    }
+
+    .choices label:has(input:checked) {
+      border-color: #2b4a8b;
+      background: #ebf0fb;
+    }
+
+    /* Nav */
+    .nav {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 1.75rem;
+    }
+
+    button {
+      background: #2b4a8b;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 0.65rem 1.75rem;
+      font-size: 1rem;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background 0.15s;
+    }
+
+    button:hover { background: #1e3566; }
+    button:disabled { background: #a0aec0; cursor: not-allowed; }
+
+    /* Results */
+    #results { display: none; }
+
+    .score-banner {
+      text-align: center;
+      padding: 1.5rem 0;
+      border-bottom: 1px solid #e2e8f0;
+      margin-bottom: 1.5rem;
+    }
+
+    .score-banner .score-num {
+      font-size: 3rem;
+      font-weight: bold;
+      color: #2b4a8b;
+      line-height: 1;
+    }
+
+    .score-banner .score-pct {
+      font-size: 1.25rem;
+      color: #4a5568;
+      margin-top: 0.25rem;
+    }
+
+    .score-banner .score-msg {
+      font-size: 0.95rem;
+      margin-top: 0.5rem;
+      color: #2d3748;
+    }
+
+    .review-title {
+      font-size: 1rem;
+      font-weight: bold;
+      margin-bottom: 1rem;
+      color: #2d3748;
+    }
+
+    .review-item {
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 0.9rem 1rem;
+      margin-bottom: 0.75rem;
+      font-size: 0.9rem;
+    }
+
+    .review-item.correct { border-left: 4px solid #38a169; }
+    .review-item.incorrect { border-left: 4px solid #e53e3e; }
+
+    .review-item .q-num { font-weight: bold; margin-bottom: 0.35rem; color: #2d3748; }
+    .review-item .q-text { margin-bottom: 0.4rem; line-height: 1.45; }
+
+    .review-item .answer-line {
+      display: flex;
+      gap: 0.4rem;
+      align-items: baseline;
+      font-size: 0.85rem;
+    }
+    .answer-line .label { font-weight: bold; color: #4a5568; flex-shrink: 0; }
+    .answer-line .correct-text { color: #276749; font-weight: bold; }
+    .answer-line .incorrect-text { color: #c53030; }
+
+    .retake-btn { display: block; margin: 1.5rem auto 0; }
+
+    @media (max-width: 480px) {
+      header h1 { font-size: 1.35rem; }
+      .card { padding: 1.25rem; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>AP Human Geography Mock Test</h1>
+  <p>15 Multiple Choice Questions</p>
+</header>
+
+<div class="card" id="quiz-card">
+  <div class="progress-bar-wrap">
+    <div class="progress-bar-fill" id="progress-fill"></div>
+  </div>
+  <div class="progress-label" id="progress-label"></div>
+
+  <div class="question-text" id="question-text"></div>
+  <div class="choices" id="choices"></div>
+
+  <div class="nav">
+    <button id="next-btn" disabled>Next</button>
+  </div>
+</div>
+
+<div class="card" id="results">
+  <div class="score-banner">
+    <div class="score-num" id="score-num"></div>
+    <div class="score-pct" id="score-pct"></div>
+    <div class="score-msg" id="score-msg"></div>
+  </div>
+  <div class="review-title">Answer Review</div>
+  <div id="review-list"></div>
+  <button class="retake-btn" onclick="retake()">Retake Test</button>
+</div>
+
+<script>
+const questions = [
+  {
+    question: "1. Which term best describes the large-scale movement of people from rural areas to cities?",
+    choices: [
+      "Suburbanization",
+      "Urbanization",
+      "Counterurbanization",
+      "Transmigration"
+    ],
+    answer: 1
+  },
+  {
+    question: "2. According to the Demographic Transition Model, Stage 2 is characterized by which of the following?",
+    choices: [
+      "Low birth rates and low death rates",
+      "High birth rates and high death rates",
+      "High birth rates and rapidly declining death rates",
+      "Declining birth rates and low death rates"
+    ],
+    answer: 2
+  },
+  {
+    question: "3. A primate city is best defined as a city that is:",
+    choices: [
+      "The oldest city in a country",
+      "Disproportionately large compared to the next largest city",
+      "Located at the geographic center of a country",
+      "Home to the national government"
+    ],
+    answer: 1
+  },
+  {
+    question: "4. The rank-size rule predicts that the population of the nth-largest city in a country will be:",
+    choices: [
+      "Twice the population of the largest city divided by n",
+      "Equal to the population of the largest city",
+      "The population of the largest city divided by n",
+      "The population of the largest city multiplied by n"
+    ],
+    answer: 2
+  },
+  {
+    question: "5. Which of the following is an example of a centrifugal force within a state?",
+    choices: [
+      "A shared national language",
+      "A strong central government",
+      "Ethnic separatist movements",
+      "A unified national religion"
+    ],
+    answer: 2
+  },
+  {
+    question: "6. Von Thünen's model of agricultural land use is primarily organized around which concept?",
+    choices: [
+      "Soil fertility and climate",
+      "Distance from a central market and transportation costs",
+      "Population density and labor supply",
+      "Water access and irrigation infrastructure"
+    ],
+    answer: 1
+  },
+  {
+    question: "7. The Green Revolution of the mid-20th century is most associated with which of the following outcomes?",
+    choices: [
+      "A global shift toward organic farming",
+      "Increased agricultural productivity through new crop varieties and technology",
+      "Widespread deforestation caused by subsistence farming",
+      "The decline of cash crop agriculture in developed nations"
+    ],
+    answer: 1
+  },
+  {
+    question: "8. Ernest Ravenstein's Laws of Migration state that most migrants:",
+    choices: [
+      "Move from developed countries to developing countries",
+      "Travel long distances and relocate permanently",
+      "Move only short distances and in steps",
+      "Migrate primarily for political rather than economic reasons"
+    ],
+    answer: 2
+  },
+  {
+    question: "9. The Heartland Theory, which argued that control of the Eurasian interior would lead to world domination, was proposed by:",
+    choices: [
+      "Nicholas Spykman",
+      "Alfred Mahan",
+      "Halford Mackinder",
+      "Friedrich Ratzel"
+    ],
+    answer: 2
+  },
+  {
+    question: "10. Gerrymandering refers to the deliberate manipulation of:",
+    choices: [
+      "Immigration laws to favor certain ethnic groups",
+      "Census data to undercount minority populations",
+      "Electoral district boundaries to give one party an advantage",
+      "Zoning laws to segregate urban neighborhoods"
+    ],
+    answer: 2
+  },
+  {
+    question: "11. Which population pyramid shape is most characteristic of a country with a rapidly growing population?",
+    choices: [
+      "A narrow base and wide middle",
+      "An even width throughout all age groups",
+      "A wide base tapering sharply to a narrow top",
+      "A wide top and narrow base"
+    ],
+    answer: 2
+  },
+  {
+    question: "12. Cultural diffusion is best defined as:",
+    choices: [
+      "The extinction of minority cultures due to globalization",
+      "The forced adoption of a dominant culture by a minority group",
+      "The spread of cultural traits, ideas, or practices from one region to another",
+      "The process by which immigrants abandon their native culture"
+    ],
+    answer: 2
+  },
+  {
+    question: "13. Fordism, as used in economic geography, refers to:",
+    choices: [
+      "The economic theory that free markets self-regulate",
+      "A system of mass production using assembly lines and standardized goods",
+      "The outsourcing of manufacturing to developing countries",
+      "Small-batch artisan production methods"
+    ],
+    answer: 1
+  },
+  {
+    question: "14. Which of the following best describes a multinational corporation (MNC)?",
+    choices: [
+      "A company that exports goods but maintains operations only in its home country",
+      "A company owned jointly by two or more national governments",
+      "A company that operates production facilities and markets in multiple countries",
+      "A non-profit organization providing aid across international borders"
+    ],
+    answer: 2
+  },
+  {
+    question: "15. The concept of 'sense of place' is most closely associated with which branch of human geography?",
+    choices: [
+      "Economic geography",
+      "Political geography",
+      "Humanistic (cultural) geography",
+      "Quantitative geography"
+    ],
+    answer: 2
+  }
+];
+
+let currentIndex = 0;
+let userAnswers = new Array(questions.length).fill(null);
+
+function render() {
+  const q = questions[currentIndex];
+  const total = questions.length;
+
+  // Progress
+  const pct = ((currentIndex + 1) / total) * 100;
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('progress-label').textContent =
+    `Question ${currentIndex + 1} of ${total}`;
+
+  // Question
+  document.getElementById('question-text').textContent = q.question;
+
+  // Choices
+  const choicesEl = document.getElementById('choices');
+  choicesEl.innerHTML = '';
+  q.choices.forEach((choice, i) => {
+    const label = document.createElement('label');
+    const input = document.createElement('input');
+    input.type = 'radio';
+    input.name = 'choice';
+    input.value = i;
+    if (userAnswers[currentIndex] === i) input.checked = true;
+
+    input.addEventListener('change', () => {
+      userAnswers[currentIndex] = i;
+      document.getElementById('next-btn').disabled = false;
+    });
+
+    const span = document.createElement('span');
+    span.textContent = choice;
+
+    label.appendChild(input);
+    label.appendChild(span);
+    choicesEl.appendChild(label);
+  });
+
+  // Button
+  const btn = document.getElementById('next-btn');
+  btn.textContent = currentIndex === total - 1 ? 'Submit' : 'Next';
+  btn.disabled = userAnswers[currentIndex] === null;
+}
+
+document.getElementById('next-btn').addEventListener('click', () => {
+  if (currentIndex < questions.length - 1) {
+    currentIndex++;
+    render();
+  } else {
+    showResults();
+  }
+});
+
+function showResults() {
+  document.getElementById('quiz-card').style.display = 'none';
+  const resultsEl = document.getElementById('results');
+  resultsEl.style.display = 'block';
+
+  const score = userAnswers.reduce((acc, ans, i) => acc + (ans === questions[i].answer ? 1 : 0), 0);
+  const pct = Math.round((score / questions.length) * 100);
+
+  document.getElementById('score-num').textContent = `${score} / ${questions.length}`;
+  document.getElementById('score-pct').textContent = `${pct}%`;
+
+  let msg;
+  if (pct >= 80) msg = 'Excellent work — you are well prepared!';
+  else if (pct >= 60) msg = 'Good effort — review the questions you missed.';
+  else msg = 'Keep studying — focus on the topics below.';
+  document.getElementById('score-msg').textContent = msg;
+
+  const reviewList = document.getElementById('review-list');
+  reviewList.innerHTML = '';
+
+  questions.forEach((q, i) => {
+    const userAns = userAnswers[i];
+    const correct = userAns === q.answer;
+
+    const item = document.createElement('div');
+    item.className = 'review-item ' + (correct ? 'correct' : 'incorrect');
+
+    item.innerHTML = `
+      <div class="q-num">Question ${i + 1} — ${correct ? '✓ Correct' : '✗ Incorrect'}</div>
+      <div class="q-text">${q.question}</div>
+      ${!correct ? `<div class="answer-line"><span class="label">Your answer:</span><span class="incorrect-text">${userAns !== null ? q.choices[userAns] : 'No answer'}</span></div>` : ''}
+      <div class="answer-line"><span class="label">Correct answer:</span><span class="correct-text">${q.choices[q.answer]}</span></div>
+    `;
+    reviewList.appendChild(item);
+  });
+}
+
+function retake() {
+  currentIndex = 0;
+  userAnswers = new Array(questions.length).fill(null);
+  document.getElementById('results').style.display = 'none';
+  document.getElementById('quiz-card').style.display = 'block';
+  render();
+}
+
+render();
+</script>
+</body>
+</html>
